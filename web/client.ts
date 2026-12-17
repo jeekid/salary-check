@@ -1,11 +1,43 @@
 import * as XLSX from 'xlsx';
 import { calcSalary } from '../src/calc';
-import { parseScheduleWorkbook } from '../src/parse-schedule';
+import { listPersons, parseScheduleWorkbook } from '../src/parse-schedule';
 import type { HourBreakdown } from '../src/types';
 
 const form = requiredElement<HTMLFormElement>('#checker-form');
 const resultEl = requiredElement<HTMLElement>('#result');
 const messageEl = requiredElement<HTMLElement>('#message');
+const fileInput = requiredElement<HTMLInputElement>('input[name="schedule"]');
+const personInput = requiredElement<HTMLInputElement>('input[name="person"]');
+const personsEl = requiredElement<HTMLElement>('#persons');
+
+fileInput.addEventListener('change', async () => {
+  personsEl.replaceChildren();
+  personsEl.hidden = true;
+  setMessage('');
+  resultEl.hidden = true;
+  const file = fileInput.files?.[0];
+  if (!file) return;
+
+  let names: string[] = [];
+  try {
+    names = listPersons(XLSX.read(await file.arrayBuffer(), { type: 'array' }));
+  } catch {
+    return; // 讀不了的檔案留到按下驗算時再報錯
+  }
+  if (fileInput.files?.[0] !== file) return; // 讀檔期間又換了檔案
+  for (const name of names) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'chip';
+    chip.textContent = name;
+    chip.addEventListener('click', () => {
+      personInput.value = name;
+      resultEl.hidden = true;
+    });
+    personsEl.append(chip);
+  }
+  personsEl.hidden = names.length === 0;
+});
 
 interface ExpectedInput {
   taxedAmount?: number;
@@ -109,6 +141,7 @@ function render(payload: Awaited<ReturnType<typeof calculate>>) {
   const yearMonth = `${parsed.year}-${String(parsed.month).padStart(2, '0')}`;
 
   resultEl.innerHTML = `
+    ${noticeList(parsed.notices)}
     <div class="summary">
       ${metric('月份', yearMonth)}
       ${metric('人員', escapeHtml(parsed.person))}
@@ -133,6 +166,16 @@ function render(payload: Awaited<ReturnType<typeof calculate>>) {
     </div>
   `;
   resultEl.hidden = false;
+}
+
+function noticeList(notices: string[]) {
+  if (notices.length === 0) return '';
+  return `
+    <div class="notices">
+      <strong>請確認</strong>
+      <ul>${notices.map((notice) => `<li>${escapeHtml(notice)}</li>`).join('')}</ul>
+    </div>
+  `;
 }
 
 function metric(label: string, value: string) {

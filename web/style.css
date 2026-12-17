@@ -149,6 +149,45 @@ button:disabled {
   opacity: 0.62;
 }
 
+.persons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.persons[hidden] {
+  display: none;
+}
+
+button.chip {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.72);
+  font-family: inherit;
+  font-weight: 700;
+}
+
+button.chip:hover {
+  color: #fffaf0;
+  background: var(--accent-dark);
+}
+
+.notices {
+  margin-bottom: 18px;
+  border: 1px solid rgba(216, 93, 39, 0.4);
+  border-radius: 18px;
+  padding: 14px 16px;
+  color: var(--accent-dark);
+  background: rgba(216, 93, 39, 0.08);
+}
+
+.notices ul {
+  margin: 8px 0 0;
+  padding-left: 1.2em;
+  line-height: 1.7;
+}
+
 .message {
   margin-top: 18px;
   padding: 16px 18px;
